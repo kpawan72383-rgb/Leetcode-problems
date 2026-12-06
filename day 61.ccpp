@@ -1,0 +1,40 @@
+class Solution {
+public:
+    vector<vector<int>> validArrangement(vector<vector<int>>& pairs) {
+        unordered_map<int, vector<int>> adj;
+        unordered_map<int, int> out_deg, in_deg;
+        adj.reserve(pairs.size() * 2);
+
+        for (const auto& p : pairs) {
+            int u = p[0], v = p[1];
+            adj[u].push_back(v);
+            out_deg[u]++;
+            in_deg[v]++;
+        }
+
+        int start = pairs[0][0];
+        for (const auto& [u, deg] : out_deg) {
+            if (deg - in_deg[u] == 1) {
+                start = u;
+                break;
+            }
+        }
+
+        vector<vector<int>> ans;
+        ans.reserve(pairs.size());
+
+        auto dfs = [&](auto& self, int u) -> void {
+            auto& edges = adj[u];
+            while (!edges.empty()) {
+                int v = edges.back();
+                edges.pop_back();
+                self(self, v);
+                ans.push_back({u, v});
+            }
+        };
+
+        dfs(dfs, start);
+        reverse(ans.begin(), ans.end());
+        return ans;
+    }
+};
